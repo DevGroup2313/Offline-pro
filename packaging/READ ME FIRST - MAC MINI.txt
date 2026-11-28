@@ -12,6 +12,12 @@ NEW IN 7.53
   already closes; a verb joined by "and" keeping the tense of the verb
   before it ("went with Ana and give her" to "gave"). Your patterns gives
   tense its own family.
+- The Mac app: one Inkwell in the Dock (the companion server had shown
+  as a second one since 7.50); the icon is the true 3D wax seal, its
+  face, its thickness and its shadow, at its full size: on macOS 26 the
+  Dock, Applications and the Desktop shortcut show it round, with no
+  grey square; a document opened with Inkwell while it runs no longer
+  freezes it.
   See INKWELL_HANDOFF_v7p53.txt.
 
 NEW IN 7.52

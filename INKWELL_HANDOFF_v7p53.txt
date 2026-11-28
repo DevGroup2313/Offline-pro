@@ -70,6 +70,46 @@ WHAT CHANGED
    Inkwell on its first paper, Foolscap (stickyColorBg falls back to it
    for any paper it does not know).
 
+3. The Mac app (Inkwell-Mac/inkwell_app.py, .github/workflows/mac.yml,
+   tools/icons/mac_seal3d.mjs and pack_mac3d.py). The writer's words (28
+   November 2026): "Inkwell has a big defect, right now there are two
+   little Inkwell logos that appear on my mac's docks when I open the app
+   and its really annoying. Also, the app's logo in the mac mini is
+   shrunken and does not show the true 3D wax seal design with no white
+   squares around it".
+   - One Inkwell in the Dock. The companion server runs the app's own
+     program again (--inkwell-engine), and since 7.50 the Mac app was built
+     with PyInstaller's --argv-emulation (for documents opened with
+     Inkwell). With it, every run of the program asks macOS for its Apple
+     events before Python starts (bootloader/src/pyi_main.c, PyInstaller
+     6.22.3: pyi_apple_process_events, ReceiveNextEvent), and a program in
+     an app bundle that does so is an app with a Dock icon: the server was
+     the second Inkwell. The Mac build no longer uses argv emulation. The
+     ready-made zips under builds/ (made from the 7.37 build, which had no
+     argv emulation) were not affected.
+   - Documents opened with Inkwell now reach the app's delegate at launch
+     too, and the delegate hands them over from a thread of their own once
+     the page is up (_documents_arrived). Before, it called evaluate_js on
+     the main thread, which pywebview (6.2.1, cocoa.py) answers by waiting
+     for the main thread: a document opened while Inkwell ran froze it
+     (7.50 to 7.52).
+   - The icon is the true 3D wax seal, as the door draws it: the face, the
+     wax's thickness and its shadow (until 7.52 the face alone), rendered
+     by the page itself (mac_seal3d.mjs) and set on its 1024 canvas at the
+     family's size (pack_mac3d.py: 0.94 of the height); the .icns and the
+     launcher image. macOS 26 sets a shipped icon that is not Apple's
+     rounded square in a grey square and shrinks it; the picture an app
+     gives the Dock while it runs, and a custom icon, it leaves round. So,
+     as Ingenium (R102), Clavis, Carpe Diem and the Forge do: the Dock is
+     given the round seal while Inkwell runs (show_seal_in_dock), and on
+     macOS 26 each copy gives itself the seal as its custom icon once, and
+     the shortcuts to it on the Desktop (give_bundle_its_seal,
+     _seal_shortcuts). The custom icon is the file "Icon\r" beside
+     Contents, never inside it (7.29: a write inside breaks the signature
+     the microphone permission is tied to). TO CHECK on the Mac mini, once,
+     after the first opening of this build: Scriba's Record still asks for
+     or has the microphone.
+
 TESTS
 -----
 learner_test.js 247, gaps_test.js 177, spell_test.js 190, refine_test.js
@@ -80,7 +120,14 @@ at Stage G8). New: tools/papers/t_papers.js (ten swatches in two rows and
 named; each new paper's day shade and deep night; Gilt by night in
 champagne taupe; the six others as before, by day and by night; no page
 error): 24 checks on 7.53, and with --expect-bug on 7.52, 13 checks (six
-papers, the old brass).
+papers, the old brass). tools/mac/t_open_documents.py (7 checks: nothing
+handed before the page is up, each document once and in order, from its
+own thread; the delegate never calls evaluate_js) and tools/mac/
+t_dock_seal.py (9 checks, AppKit stood in for on a pretend macOS 26: the
+Dock image, the bundle's own icon once, the Desktop link once and
+remembered, nothing on macOS 15 or Windows, nothing on the engine road).
+Neither replaces a run on a Mac: the GitHub build's own test opens the app
+without a window and starts its server.
 
 HOW 7.53 WAS BUILT AND RELEASED
 -------------------------------
@@ -98,7 +145,10 @@ under builds/ was made here (make_packages.py's windows step).
 This container had no Android SDK and no copy of the 7.37 Mac disk image
 that make_mac_prebuilt.py starts from, so the ready-made APK and Mac zips
 under builds/ were not made again: they stay 7.52, and the 7.53 apps are
-the releases GitHub builds. The web app package goes to the writer for the
+the releases GitHub builds. The Mac builds started by the first push of
+7.53 (build 12 in both Mac repositories) were cancelled, since they had
+neither the one Dock icon nor the 3D seal; the Mac apps to take are the
+later builds. The web app package goes to the writer for the
 site; the iPhone and iPad kit is built on the writer's Mac. Nothing goes to
 yabban-maker/inkwell-fire.
 
