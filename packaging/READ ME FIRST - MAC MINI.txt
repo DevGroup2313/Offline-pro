@@ -1,5 +1,18 @@
-INKWELL 7.52 FOR THE MAC MINI (APPLE SILICON, 16 GB)
+INKWELL 7.53 FOR THE MAC MINI (APPLE SILICON, 16 GB)
 ====================================================
+
+NEW IN 7.53
+-----------
+- The sticky notes: four new papers, the wisteria shades the family's
+  notes now share (Hydrangea, Orchid, Lilac grey and Wisteria), each with
+  its own deep night, and the swatches in two rows. Gilt keeps its day
+  shade and turns a champagne taupe by night in place of the old brass.
+- The comma after an opening time phrase before any subject ("One day
+  Penny discovered"); the comma after "and" before an aside a comma
+  already closes; a verb joined by "and" keeping the tense of the verb
+  before it ("went with Ana and give her" to "gave"). Your patterns gives
+  tense its own family.
+  See INKWELL_HANDOFF_v7p53.txt.
 
 NEW IN 7.52
 -----------
@@ -148,7 +161,7 @@ PART A. INSTALL
    installer; your documents are never on it. From 7.38, Inkwell puts it
    away by itself when you open Inkwell from Applications. To put it away
    by hand: right-click it on the Desktop and choose Eject.
-4. Look for "v7.52" beside the date at the top. If your documents are not
+4. Look for "v7.53" beside the date at the top. If your documents are not
    there: File, Import library, and choose the file from step 1.
 
 

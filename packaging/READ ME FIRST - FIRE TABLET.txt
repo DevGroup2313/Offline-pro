@@ -1,7 +1,7 @@
-INKWELL 7.52 FOR THE FIRE TABLET (ANDROID)
+INKWELL 7.53 FOR THE FIRE TABLET (ANDROID)
 ==========================================
 
-THIS PACKAGE HOLDS: Inkwell-7.52-build1.apk, the app itself, built and
+THIS PACKAGE HOLDS: Inkwell-7.53-build1.apk, the app itself, built and
 signed with Inkwell's own key, so it installs over the Inkwell already on
 the tablet and keeps your documents.
 NOT FOR: iPhone or iPad (an iPhone or iPad cannot open an .apk file).
@@ -20,7 +20,7 @@ INSTALL ON THE FIRE TABLET BY USB
 4. Copy the .apk into the tablet's "Download" folder.
 5. On the tablet: open Files, then Downloads, tap the .apk, then Install
    (or Update).
-6. Open Inkwell. Look for "v7.52" beside the date at the top.
+6. Open Inkwell. Look for "v7.53" beside the date at the top.
 
 
 YOUR DOCUMENTS
@@ -33,6 +33,19 @@ YOUR DOCUMENTS
   To move documents to another device: File, Move the library to another
   device.
 
+
+NEW IN 7.53
+-----------
+- The sticky notes: four new papers, the wisteria shades the family's
+  notes now share (Hydrangea, Orchid, Lilac grey and Wisteria), each with
+  its own deep night, and the swatches in two rows. Gilt keeps its day
+  shade and turns a champagne taupe by night in place of the old brass.
+- The comma after an opening time phrase before any subject ("One day
+  Penny discovered"); the comma after "and" before an aside a comma
+  already closes; a verb joined by "and" keeping the tense of the verb
+  before it ("went with Ana and give her" to "gave"). Your patterns gives
+  tense its own family.
+  See INKWELL_HANDOFF_v7p53.txt.
 
 NEW IN 7.52
 -----------

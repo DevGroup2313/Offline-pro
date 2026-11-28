@@ -1,4 +1,4 @@
-INKWELL 7.52 FOR MAC: THE READY-MADE APP
+INKWELL 7.53 FOR MAC: THE READY-MADE APP
 ========================================
 
 This zip holds Inkwell.app, ready to use. There is nothing to build, no
@@ -20,7 +20,7 @@ INSTALL OR UPDATE
    documents are not inside the app, so they stay where they are
    (~/Library/Application Support/Inkwell).
 4. Open Inkwell from Applications, not from the Downloads folder.
-5. Look for "v7.52" beside the date at the top.
+5. Look for "v7.53" beside the date at the top.
 
 THE FIRST OPENING
 -----------------
@@ -52,6 +52,19 @@ On the Fire tablet: Engine, "Your computer's model".
 Enter the address and the code. The pill at the top then names the Mac
 mini's model. If it says "computer linked, no model loaded", load a model on
 the Mac mini first (Engine there).
+
+NEW IN 7.53
+-----------
+- The sticky notes: four new papers, the wisteria shades the family's
+  notes now share (Hydrangea, Orchid, Lilac grey and Wisteria), each with
+  its own deep night, and the swatches in two rows. Gilt keeps its day
+  shade and turns a champagne taupe by night in place of the old brass.
+- The comma after an opening time phrase before any subject ("One day
+  Penny discovered"); the comma after "and" before an aside a comma
+  already closes; a verb joined by "and" keeping the tense of the verb
+  before it ("went with Ana and give her" to "gave"). Your patterns gives
+  tense its own family.
+  See INKWELL_HANDOFF_v7p53.txt.
 
 NEW IN 7.52
 -----------

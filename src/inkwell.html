@@ -2125,7 +2125,7 @@ function inkFoldDefault(v){return (v===null||v===undefined)?(window.innerWidth<7
 window.__inkBootMarks=[];
 function inkMark(m){try{window.__inkBootMarks.push(m);}catch(e){}}
 
-const BUILD='7.52 · XXIV · OCTOBRIS · MMXXVI';
+const BUILD='7.53 · XXVIII · NOVEMBRIS · MMXXVI';
 /* 7.50: the SHA-256 of this page as the author built it (tools/build_inkwell.py
    writes it over the placeholder, hashing the page with the placeholder in
    place); "This copy" in the Guide hashes the page the same way and compares */
@@ -5384,6 +5384,12 @@ const STICKY_COLORS = [
   { id: "rose",   name: "Claret",   bg: "linear-gradient(180deg, #f1d8d6, #e7c4c1)" },
   { id: "sage",   name: "Laurel",   bg: "linear-gradient(180deg, #d9e8db, #c6dcc9)" },
   { id: "violet", name: "Vespers",  bg: "linear-gradient(180deg, #dfe1ee, #cdd0e4)" },
+  /* 7.53, the writer's words (28 November 2026): "just add the new wisteria shades without changing the other apps established sticky notes
+     colours": Clavis's four wisteria papers, with Clavis's names, each a light top (Clavis's shade) deepening a little to its foot */
+  { id: "hydrangea", name: "Hydrangea",  bg: "linear-gradient(180deg, #dfe0f6, #c9ccf0)" },
+  { id: "orchid",    name: "Orchid",     bg: "linear-gradient(180deg, #f1dcef, #e5c2e1)" },
+  { id: "lilac",     name: "Lilac grey", bg: "linear-gradient(180deg, #e8e3ee, #d6cee0)" },
+  { id: "wisteria",  name: "Wisteria",   bg: "linear-gradient(180deg, #e4d6f3, #cfbbec)" },
 ];
 function stickyColorBg(id) { const c = STICKY_COLORS.find(x => x.id === id) || STICKY_COLORS[0]; return c.bg; }
 function saveStickyAsNew(id) {
@@ -5400,7 +5406,9 @@ function openStickyMenu(n, anchorEl) {
   const r = (anchorEl && anchorEl.getBoundingClientRect) ? anchorEl.getBoundingClientRect() : { left: 100, bottom: 120 };
   const left = Math.min(Math.round(r.left), (window.innerWidth || 360) - 200);
   const menu = el("div", { style: { position: "fixed", left: Math.max(8, left) + "px", top: Math.round((r.bottom || 120) + 4) + "px", background: "var(--glassStrong)", border: "0.5px solid var(--glassBorder)", borderRadius: "12px", boxShadow: "0 12px 36px rgba(0,0,0,0.26)", padding: "8px", minWidth: "182px", backdropFilter: "saturate(180%) blur(20px)", WebkitBackdropFilter: "saturate(180%) blur(20px)" } });
-  const sw = el("div", { style: { display: "flex", gap: "7px", padding: "2px 4px 4px" } });
+  /* 7.53: ten papers in two rows, the six, then the four wisteria papers (six swatches of 22 px, 24 with their ring and 26 for the
+     chosen one, with 7 px between, fit in 184 px; a seventh does not) */
+  const sw = el("div", { style: { display: "flex", flexWrap: "wrap", maxWidth: "184px", gap: "7px", padding: "2px 4px 4px" } });
   /* 7.38: each paper's name shows in the shared label above its swatch
      (inkTips), not as a line of text under the row */
   const curId = () => n.color || "ivory";
@@ -15498,11 +15506,18 @@ finally{try{var _sb=document.getElementById('stBuild');if(_sb&&!/boot ok/.test(_
   var DAY = {
     /* 7.40: Inkwell's own night papers, each shade deepened into the midnight of the seal */
     '249,243,226': { p:'#2e2b25', e:'#1d1b17', n:'Foolscap' },
-    '242,226,182': { p:'#3b321d', e:'#262012', n:'Gilt'     },
+    /* 7.53, the writer's words (28 November 2026): "just replace the mustard yellow night mode look for Clavis' night mode dressing": Gilt's
+       night, the old brass, is Clavis's champagne taupe */
+    '242,226,182': { p:'#423833', e:'#24201d', n:'Gilt'     },
     '214,231,238': { p:'#1b2c3b', e:'#111c26', n:'Lapis'    },
     '241,216,214': { p:'#3a1d22', e:'#251215', n:'Claret'   },
     '217,232,219': { p:'#1f2f23', e:'#141e16', n:'Laurel'   },
-    '223,225,238': { p:'#262539', e:'#17162a', n:'Vespers'  }
+    '223,225,238': { p:'#262539', e:'#17162a', n:'Vespers'  },
+    /* 7.53: the four wisteria papers' own nights, Clavis's */
+    '223,224,246': { p:'#24263f', e:'#151622', n:'Hydrangea' },
+    '241,220,239': { p:'#38213a', e:'#1f1420', n:'Orchid' },
+    '232,227,238': { p:'#2c2833', e:'#19171c', n:'Lilac grey' },
+    '228,214,243': { p:'#31234a', e:'#1c1528', n:'Wisteria' }
   };
   function paperName(css) {
     try { var rgb = rgbOf(css); if (!rgb) return ''; var k = DAY[rgb.join(',')];

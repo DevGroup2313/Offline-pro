@@ -1,14 +1,16 @@
-INKWELL v7.53: HANDOFF NOTES (in progress)
-==========================================
-Date: 24 October 2026. Read INKWELL_HANDOFF_v7p52.txt and the earlier notes
-for everything before. This file grows with the stages of 7.53 and is
-finished at the release.
+INKWELL v7.53: HANDOFF NOTES
+============================
+Date: 24 October 2026 (Stage G8); released 28 November 2026. Read
+INKWELL_HANDOFF_v7p52.txt and the earlier notes for everything before.
 
 Keep this repository PRIVATE: the Fire package's build kit holds the app's
 signing key. The measurement data is never in the repository and never
 trained on. SECURITY.txt stays private. The private source lives on the
 "inkwell" branch of DevGroup2313/Offline-pro (private, at the writer's
 word); yabban-maker/inkwell-fire is disconnected and receives nothing.
+7.53 was committed on the branch claude/festive-einstein-sjyhuk, made from
+"inkwell" at Stage G8 (60519f3); "inkwell" moves to it when the writer
+says so.
 
 WHY 7.53
 --------
@@ -17,6 +19,17 @@ further, at a doctoral standard, teaching while it helps, with no model
 needed. After 7.52 the audit by type still named missing commas and tense
 as the largest silences; this release takes what was deterministic in
 each.
+
+Then the writer's words of 28 November 2026, of Clavis's sticky notes: "I really
+like the colour swatches of the sticky notes, please make it the standard
+colour palette and please push it everywhere also to all of my apps, just
+replace the mustard yellow night mode look for Clavis' night mode dressing
+and just add the new wisteria shades without changing the other apps
+established sticky notes colours." Asked whether that meant keeping each
+app's own papers, adding the four new shades and giving the mustard night
+paper Clavis's champagne taupe, the answer: "Yes please continue working
+on my requests." Carpe Diem 1093, the Forge 657, Lakay and Ingenium do the
+same.
 
 WHAT CHANGED
 ------------
@@ -43,11 +56,51 @@ WHAT CHANGED
    the same harness on both pages: 388 notes (269 with a fix) to 395 notes (276 with a fix);
    the thesis sample carries none either way.
 
+2. The papers (src/inkwell.html). The six sticky papers keep their day
+   shades and their nights (Foolscap, Gilt, Lapis, Claret, Laurel,
+   Vespers), except Gilt's night: the old brass (#3b321d, edge #262012) is
+   now Clavis's champagne taupe (#423833, edge #24201d). Four papers join
+   them with Clavis's names, shades and nights: Hydrangea (#dfe0f6; by
+   night #24263f, edge #151622), Orchid (#f1dcef; #38213a, #1f1420), Lilac
+   grey (#e8e3ee; #2c2833, #19171c) and Wisteria (#e4d6f3; #31234a,
+   #1c1528). By day each is Clavis's shade at its top, deepening a little
+   to its foot, as Inkwell's papers are. The menu's swatches stand in two
+   rows (the row wraps at 184 px): the six, then the four. Each swatch
+   carries its name. A note saved with a new paper opens in an older
+   Inkwell on its first paper, Foolscap (stickyColorBg falls back to it
+   for any paper it does not know).
+
 TESTS
 -----
 learner_test.js 247, gaps_test.js 177, spell_test.js 190, refine_test.js
 108, mark_test.js 26, rewrite run.js 328, explain_test.js 45,
-coach_test.js 38, para_test.js 44, sentence_test.mjs 24.
+coach_test.js 38, para_test.js 44. sentence_test.mjs does not start in
+this container (ERR_MODULE_NOT_FOUND, the same on the 7.52 page; it ran 24
+at Stage G8). New: tools/papers/t_papers.js (ten swatches in two rows and
+named; each new paper's day shade and deep night; Gilt by night in
+champagne taupe; the six others as before, by day and by night; no page
+error): 24 checks on 7.53, and with --expect-bug on 7.52, 13 checks (six
+papers, the old brass).
+
+HOW 7.53 WAS BUILT AND RELEASED
+-------------------------------
+Versions in the seven files (src/inkwell.html BUILD, Inkwell-Web/VERSION.txt,
+the iOS project.yml, the Android build.gradle, the Windows and Mac
+inkwell_app.py LAUNCHER_BUILD) and the READ ME FIRST files; the page built
+with tools/build_inkwell.py; the kits with make_packages.py --kits --no-key
+(checked for key files); the four DevGroup2313 repositories given the kit,
+the handoff and their README, on the branch claude/festive-einstein-sjyhuk,
+whose push GitHub builds and publishes as a release: the Mac apps (Apple
+Silicon and Intel .dmg), the Windows installer and the Fire APK (signed
+with the key from the Fire repository's secrets). The Windows page package
+under builds/ was made here (make_packages.py's windows step).
+
+This container had no Android SDK and no copy of the 7.37 Mac disk image
+that make_mac_prebuilt.py starts from, so the ready-made APK and Mac zips
+under builds/ were not made again: they stay 7.52, and the 7.53 apps are
+the releases GitHub builds. The web app package goes to the writer for the
+site; the iPhone and iPad kit is built on the writer's Mac. Nothing goes to
+yabban-maker/inkwell-fire.
 
 NOT DONE YET
 ------------
@@ -55,5 +108,6 @@ NOT DONE YET
   across sentences, a preposition both forms of which are acceptable,
   articles by meaning, word choice. Rule stages yield half a point of
   F0.5 or less.
-- The release itself (versions in the seven files, kits, APK, Mac apps,
-  the four DevGroup2313 repositories) has not been made for 7.53.
+- The ready-made 7.53 APK and Mac zips under builds/ (see above).
+- The branch "inkwell" and the public repositories' main branches move to
+  7.53 at the writer's word.
