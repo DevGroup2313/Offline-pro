@@ -1,5 +1,21 @@
-INKWELL 7.53 FOR THE MAC MINI (APPLE SILICON, 16 GB)
+INKWELL 7.54 FOR THE MAC MINI (APPLE SILICON, 16 GB)
 ====================================================
+
+NEW IN 7.54
+-----------
+- Two engines for the writing model, as Ingenium carries them. The
+  proven engine, llama.cpp b12833 (the one 7.53 carries), stays the
+  default and runs the writing model as before. Beside it, a newer
+  engine, llama.cpp b13581, runs only a model the proven one cannot
+  read, such as MiniCPM5 15B brought in with "Import a .gguf file".
+  Inkwell chooses by itself. It never moves a model for want of memory
+  or for a broken file.
+- Both engines are now fixed by their release and checked by their
+  fingerprint when GitHub builds the app. Before, each build took
+  whichever llama.cpp release was newest.
+- The writing model is unchanged. A newer one is offered only after it
+  passes the same measurement as Qwen3 4B Instruct 2507 (Part B).
+  See INKWELL_HANDOFF_v7p54.txt.
 
 NEW IN 7.53
 -----------
@@ -167,7 +183,7 @@ PART A. INSTALL
    installer; your documents are never on it. From 7.38, Inkwell puts it
    away by itself when you open Inkwell from Applications. To put it away
    by hand: right-click it on the Desktop and choose Eject.
-4. Look for "v7.53" beside the date at the top. If your documents are not
+4. Look for "v7.54" beside the date at the top. If your documents are not
    there: File, Import library, and choose the file from step 1.
 
 
@@ -195,6 +211,11 @@ sandbox).
 Every rewrite, from any engine, is checked: one that drops a citation or a
 number, or adds a name or number your text does not contain, is marked in
 red with exactly what changed, and its button reads "Use anyway".
+
+From 7.54, a model you import that the proven engine cannot read, such
+as MiniCPM5 15B, opens on the newer engine (llama.cpp b13581). Such a
+model has not been measured as an editor here; the checks above still
+mark every rewrite.
 
 
 PART C. YOUR OTHER DEVICES USE THE MAC MINI'S MODEL

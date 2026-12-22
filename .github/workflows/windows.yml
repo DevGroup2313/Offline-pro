@@ -84,24 +84,42 @@ jobs:
           for n in inkwell_app.py server.py inkwell.png inkwell.ico; do cp "$WIN_DIR/$n" stage/; done
           ls -la stage stage/vendor
 
-      - name: Fetch the llama.cpp runtime for the writing model
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Fetch the llama.cpp engines for the writing model (proven b12833, newer b13581)
         run: |
           set -euo pipefail
-          # the newest release that already carries this build (a release can be
-          # published before all of its files are uploaded)
-          url="$(gh api 'repos/ggml-org/llama.cpp/releases?per_page=10' --jq '.[].assets[].browser_download_url' | grep -E 'bin-win-cpu-x64\.zip$' | head -n 1 || true)"
-          if [ -z "$url" ]; then echo "Files in the latest llama.cpp releases:"; gh api 'repos/ggml-org/llama.cpp/releases?per_page=2' --jq '.[].assets[].name' || true; fi
-          if [ -z "$url" ]; then echo "::error::No llama.cpp Windows CPU build in the latest release"; exit 1; fi
-          echo "llama.cpp: $url"
-          curl -fsSL -o llama.zip "$url"
-          mkdir -p llama stage/bin/win && (cd llama && unzip -q ../llama.zip)
-          srv="$(find llama -name llama-server.exe -type f | head -n 1)"
-          if [ -z "$srv" ]; then echo "::error::llama-server.exe is not in the llama.cpp download"; exit 1; fi
-          cp "$(dirname "$srv")"/* stage/bin/win/
-          ls stage/bin/win | head -n 40
+          # 7.54 (22 December 2026): two engines, each pinned by release and fingerprint. Before, this took
+          # "the newest release", which no build could repeat (and the newest releases carry no Intel Mac
+          # build). The writer's words of 3 November 2026: "I don't want to lose my reliable llama cpp engine,
+          # I want the option of a newer engine where it tested and proven to work and work well but I still
+          # want the llama engine kept optional or in some cases as a backup or default, depending on what works
+          # best." The proven engine, llama.cpp b12833, is the one Inkwell 7.53 carries, and stays the default;
+          # the newer engine, b13581, runs only a model the proven one cannot read (server.py, _pick_runtime).
+          fetch() {   # fetch <url> <sha256> <folder>
+            curl -fsSL --retry 4 -o llama.zip "$1"
+            echo "$2  llama.zip" | sha256sum -c -
+            # Python's own zip reader: the Windows machine's Git Bash no longer carries unzip (22 December 2026)
+            rm -rf llama && mkdir -p llama && python -m zipfile -e llama.zip llama
+            srv="$(find llama -name llama-server.exe -type f | head -n 1)"
+            if [ -z "$srv" ]; then echo "::error::llama-server.exe is not in $1"; exit 1; fi
+            mkdir -p "$3"
+            cp "$(dirname "$srv")"/* "$3"/
+            rm -rf llama llama.zip
+          }
+          kinds() {   # kinds <tag> <folder>: the kinds of model this engine reads (its own source) and its release
+            curl -fsSL --retry 4 "https://raw.githubusercontent.com/ggml-org/llama.cpp/$1/src/llama-arch.cpp" \
+              | grep -oE '\{ *LLM_ARCH_[A-Z0-9_]+ *, *"[^"]+" *\}' | sed -E 's/.*"([^"]+)".*/\1/' | grep -v '^(unknown)$' | tr '\n' ' ' > "$2/ARCHS.txt"
+            echo "llama.cpp $1" > "$2/VERSION.txt"
+            n="$(wc -w < "$2/ARCHS.txt" | tr -d ' ')"; echo "  llama.cpp $1: $n kinds of model"
+            if [ "$n" -lt 100 ]; then echo "::error::the list of model kinds for $1 is short ($n)"; exit 1; fi
+          }
+          R=https://github.com/ggml-org/llama.cpp/releases/download
+          fetch "$R/b12833/llama-b12833-bin-win-cpu-x64.zip" 9db4a5c0d5996e8ca4cfdcea1599d8864a2cfabfba7282577bdb74b96d284322 stage/bin/win
+          fetch "$R/b13581/llama-b13581-bin-win-cpu-x64.zip" 9760b160c061e02bb024f2d64de00a08dd5cd449654b4a831f13d350be3703a4 stage/bin/win-next
+          kinds b12833 stage/bin/win
+          kinds b13581 stage/bin/win-next
+          ls stage/bin/win stage/bin/win-next | head -n 80
           stage/bin/win/llama-server.exe --version 2>&1 | tail -n 3
+          stage/bin/win-next/llama-server.exe --version 2>&1 | tail -n 3
 
       - name: Build Inkwell.exe
         working-directory: stage
@@ -141,6 +159,10 @@ jobs:
           curl -s -m 10 -X POST -H 'Content-Type: application/json' -d '{"text":"she dont goes to school","rules":[],"style":""}' http://127.0.0.1:8317/api/correct | head -c 300; echo
           curl -s -m 10 -X POST -H 'Content-Type: application/json' -d '{}' http://127.0.0.1:8317/api/model_catalog | head -c 400; echo
           ./_internal/bin/win/llama-server.exe --version 2>&1 | tail -n 2 || echo "::warning::the bundled llama-server did not report a version"
+          # 7.54: the newer engine is in the program and runs
+          test -f ./_internal/bin/win-next/llama-server.exe || { echo "::error::the newer engine is not in the program"; exit 1; }
+          ./_internal/bin/win-next/llama-server.exe --version 2>&1 | tail -n 2 || echo "::warning::the newer llama-server did not report a version"
+          cat ./_internal/bin/win/VERSION.txt ./_internal/bin/win-next/VERSION.txt || true
           taskkill //F //IM Inkwell.exe //T || true
           if [ "$ok" != 1 ]; then echo "::error::The companion server inside Inkwell.exe did not answer."; exit 1; fi
 

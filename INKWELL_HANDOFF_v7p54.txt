@@ -1,0 +1,127 @@
+INKWELL v7.54: HANDOFF NOTES
+============================
+Date: 22 December 2026. Read INKWELL_HANDOFF_v7p53.txt and the earlier
+notes for everything before, and for the standing notes (the keys, the
+private source, the measurement data, yabban-maker/inkwell-fire).
+
+7.54 was committed on the branch claude/tender-fermat-3f415n of this
+repository (the source) and of Inkwell-Mac-Mini, Inwell-Mac-Intel and
+Inkwell-Windows (the packages), each made from its
+claude/festive-einstein-sjyhuk (7.53). Only the computer apps change:
+the Fire, iPhone, iPad and web packages stay 7.53, so Inkwell-Web/
+VERSION.txt, Inkwell-iOS/project.yml, the Android build.gradle and the
+Fire page (Inkwell-Android/app/src/main/assets/Inkwell.html) still say
+7.53. The source's commit carries [skip ci]: its six builds would only
+repeat the packages' builds.
+
+WHY 7.54
+--------
+The writer's words of 21 December 2026: "Please build into the new engine
+that the  LFM3 and MiniCPM5 15B models use into Ingenium, Phaistos and
+Inkwell, basically I want the new engine added everywhere the new models
+will need it ot run, across all of my apps (where it applies)."
+
+And her standing words of 3 November 2026, on engines: "I don't want to
+lose my reliable llama cpp engine, I want the option of a newer engine
+where it tested and proven to work and work well but I still want the
+llama engine kept optional or in some cases as a backup or default,
+depending on what works best."
+
+What was found first: 7.53's workflows did not pin llama.cpp. Each build
+took "the newest of the last ten releases", so 7.53 carries b12833
+(commit 31b1752ed), read from the build logs of 28 November. The newest
+releases carry no Intel Mac build, so the next Intel build would have
+failed. And b12833 cannot read MiniCPM5 15B (kind minicpm5_moe); b13581
+can. b12833 does read LFM3: here, its Linux build opened LFM3 1.7B
+(Q4_K_M) and corrected "She go to school every days." to "She goes to
+school every day."
+
+WHAT CHANGED
+------------
+1. server.py (the same file in all five places: "Build on this Mac
+   (Python)" and Inkwell-Mac in both Mac repositories, Inkwell-Windows).
+   - The proven engine stays where it was (bin/darwin, bin/win,
+     bin/linux) and stays the default. The newer engine sits beside it
+     (bin/darwin-next, bin/win-next, bin/linux-next), found by
+     _find_runtime_next(); none when INKWELL_ENGINE=proven.
+   - _pick_runtime(model): the proven engine, unless its list of kinds
+     (ARCHS.txt beside it) lacks the model's kind (general.architecture,
+     read from the file's first megabyte by _gguf_arch) and the newer
+     engine's list has it.
+   - spawn_llama: when the proven engine refuses a model for something
+     newer than itself (_NEWER_CAN: an unknown kind or pre-tokenizer, a
+     vocabulary or tensor layout it does not know), the model is tried
+     once on the newer engine. Never for want of memory, and never for a
+     broken or cut-short file (_NOT_NEWER), where the newer engine would
+     fail the same way.
+   - A load error now names the reason first. Before, it showed the last
+     two lines of the engine's log, which only say that loading failed.
+   - select_model's answer adds "engine" ("proven" or "newer") and
+     "engine_version" (VERSION.txt beside the engine). The page does not
+     show them yet.
+   - A package without the newer engine works exactly as 7.53.
+2. The workflows (build-mac.yml in both Mac repositories, build-windows.yml;
+   their "(copy).txt" files match). Each engine is pinned by its release
+   and checked by its SHA-256 before use:
+   - Apple Silicon: llama-b12833-bin-macos-arm64.tar.gz into bin/darwin;
+     llama-b13581-bin-macos-arm64.tar.gz into bin/darwin-next.
+   - Intel Mac: llama-b12833-bin-macos-x64.tar.gz into bin/darwin.
+     b13581 has no Intel Mac release, so the build compiles it from its
+     tag, checked against commit 50283ac0e2d0eb3ff3b7b12cbf24cb46ffad9abb,
+     as one static program (no Metal, portable CPU flags, macOS 13.3 and
+     later) into bin/darwin-next.
+   - Windows: llama-b12833-bin-win-cpu-x64.zip into bin/win;
+     llama-b13581-bin-win-cpu-x64.zip into bin/win-next.
+   - Beside each engine: ARCHS.txt (the kinds it reads, from its own
+     src/llama-arch.cpp at its tag; the build stops if fewer than 100)
+     and VERSION.txt.
+   - The app test now checks that both engines are inside the app and run.
+3. The version: Inkwell.html's build line (both copies in each Mac
+   repository, web/ in Windows), LAUNCHER_BUILD in inkwell_app.py, the
+   READMEs and "READ ME FIRST - MAC MINI.txt" (New in 7.54, and a line in
+   Part B). Nothing else in the page changed.
+
+TESTS
+-----
+On Linux, with the Linux builds of llama.cpp, in a package laid out like
+the app's (tools of this session, not committed): b11321 stood in for the
+proven engine and b13581 was the newer one, with two real models:
+stories15M (kind llama, read by both) and LFM3 1.7B (kind lfm3, which
+b11321 cannot read). b11321 stood in because the one model b12833 cannot
+read that was worth trying, MiniCPM5 15B (about 9 GB), did not fit this
+container's disk. 14 checks passed, 0 failed:
+- a model both engines read runs on the proven engine; health and a chat
+  answer;
+- a model only the newer engine reads runs on the newer engine (b13581);
+- a kind wrongly listed for the proven engine: the proven engine refuses
+  it, the newer one runs it, and no error is left;
+- INKWELL_ENGINE=proven: no newer engine; the model fails, and the reason
+  ("unknown model architecture") comes first;
+- a cut-short file fails on the proven engine, and the newer one is not
+  tried;
+- a package without the newer engine works as 7.53.
+Both workflows parse. Not tested here: the builds on GitHub's machines
+(they run on this push), and the engines on Apple hardware or Windows.
+
+HOW 7.54 WAS BUILT AND RELEASED
+-------------------------------
+Pushed to claude/tender-fermat-3f415n in the three repositories; GitHub
+builds and publishes the releases: the Mac apps (Apple Silicon and Intel
+.dmg) from each Mac repository, the Windows installer from
+Inkwell-Windows. No zips or packages under builds/ were made here.
+
+NOT DONE YET
+------------
+- The source's "inkwell" branch moves to 7.54 at the writer's word, as
+  for 7.53. The kits were not made again with make_packages.py: the
+  packages were given the same edits by hand, file for file (server.py,
+  the workflows and their copies, the version, the notes).
+- The writing model is unchanged (Qwen3 4B Instruct 2507). A newer model
+  is offered only after the same measurement as in
+  INKWELL_HANDOFF_v7p34.txt (learner sentences, correct sentences,
+  rewrites with citations). LFM3 1.7B is the first candidate.
+- The Fire app keeps its own engine; carrying a second one there is a
+  larger change, put to the writer.
+- The page could show which engine runs (the answer already carries it).
+- The branch "inkwell" and the public repositories' main branches move to
+  7.54 at the writer's word.

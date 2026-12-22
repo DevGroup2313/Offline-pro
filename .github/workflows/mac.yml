@@ -82,25 +82,63 @@ jobs:
           done
           for n in inkwell_app.py server.py inkwell.png inkwell.icns; do cp "$MAC_DIR/$n" stage/; done
 
-      - name: Fetch the llama.cpp runtime for the writing model
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Fetch the llama.cpp engines for the writing model (proven b12833, newer b13581)
         run: |
           set -euo pipefail
-          # the newest release that already carries this build (a release can be
-          # published before all of its files are uploaded)
-          url="$(gh api 'repos/ggml-org/llama.cpp/releases?per_page=10' --jq '.[].assets[].browser_download_url' | grep -E '${{ matrix.llama }}' | head -n 1 || true)"
-          if [ -z "$url" ]; then echo "Files in the latest llama.cpp releases:"; gh api 'repos/ggml-org/llama.cpp/releases?per_page=2' --jq '.[].assets[].name' || true; fi
-          if [ -z "$url" ]; then echo "::error::No llama.cpp Mac build in the latest release"; exit 1; fi
-          echo "llama.cpp: $url"
-          curl -fsSL -o llama.pkg "$url"
-          mkdir -p llama && (cd llama && { unzip -q ../llama.pkg 2>/dev/null || tar -xzf ../llama.pkg; })
-          srv="$(find llama -name llama-server -type f | head -n 1)"
-          if [ -z "$srv" ]; then echo "::error::llama-server is not in the llama.cpp download"; exit 1; fi
-          cp "$(dirname "$srv")"/* stage/bin/darwin/ 2>/dev/null || true
-          chmod +x stage/bin/darwin/llama-server
-          ls -la stage/bin/darwin | head -n 40
+          # 7.54 (22 December 2026): two engines, each pinned by release and fingerprint. Before, this took
+          # "the newest release", which no build could repeat (and the newest releases carry no Intel Mac
+          # build). The writer's words of 3 November 2026: "I don't want to lose my reliable llama cpp engine,
+          # I want the option of a newer engine where it tested and proven to work and work well but I still
+          # want the llama engine kept optional or in some cases as a backup or default, depending on what works
+          # best." The proven engine, llama.cpp b12833, is the one Inkwell 7.53 carries, and stays the default;
+          # the newer engine, b13581, runs only a model the proven one cannot read (server.py, _pick_runtime).
+          fetch() {   # fetch <url> <sha256> <folder>
+            curl -fsSL --retry 4 -o llama.pkg "$1"
+            echo "$2  llama.pkg" | shasum -a 256 -c -
+            rm -rf llama && mkdir -p llama && (cd llama && { unzip -q ../llama.pkg 2>/dev/null || tar -xzf ../llama.pkg; })
+            srv="$(find llama -name llama-server -type f | head -n 1)"
+            if [ -z "$srv" ]; then echo "::error::llama-server is not in $1"; exit 1; fi
+            mkdir -p "$3"
+            cp "$(dirname "$srv")"/* "$3"/ 2>/dev/null || true
+            chmod +x "$3/llama-server"
+            rm -rf llama llama.pkg
+          }
+          kinds() {   # kinds <tag> <folder>: the kinds of model this engine reads (its own source) and its release
+            curl -fsSL --retry 4 "https://raw.githubusercontent.com/ggml-org/llama.cpp/$1/src/llama-arch.cpp" \
+              | grep -oE '\{ *LLM_ARCH_[A-Z0-9_]+ *, *"[^"]+" *\}' | sed -E 's/.*"([^"]+)".*/\1/' | grep -v '^(unknown)$' | tr '\n' ' ' > "$2/ARCHS.txt"
+            echo "llama.cpp $1" > "$2/VERSION.txt"
+            n="$(wc -w < "$2/ARCHS.txt" | tr -d ' ')"; echo "  llama.cpp $1: $n kinds of model"
+            if [ "$n" -lt 100 ]; then echo "::error::the list of model kinds for $1 is short ($n)"; exit 1; fi
+          }
+          R=https://github.com/ggml-org/llama.cpp/releases/download
+          if [ "${{ matrix.arch }}" = "arm64" ]; then
+            fetch "$R/b12833/llama-b12833-bin-macos-arm64.tar.gz" af115e29003ba98a20b51500628dea215919b9614416abd5fd604795ef8d225c stage/bin/darwin
+            fetch "$R/b13581/llama-b13581-bin-macos-arm64.tar.gz" e7d2987f02ab75cd3d26a7fcdb5a342dc0598171625d631b4da5dd0fd1847fe7 stage/bin/darwin-next
+          else
+            fetch "$R/b12833/llama-b12833-bin-macos-x64.tar.gz" 499a00cf196b443e510effe2844ea96d64c95566417b00232c27e15c7ed31da7 stage/bin/darwin
+            # b13581 has no Intel Mac build of its own: compiled here from its source, checked by its commit,
+            # as one program with nothing beside it (as Ingenium compiles its engines for an Intel Mac)
+            command -v cmake || brew install cmake
+            src="$RUNNER_TEMP/llama.cpp-b13581"
+            git -c advice.detachedHead=false clone --quiet --depth 1 --branch b13581 https://github.com/ggml-org/llama.cpp "$src"
+            got="$(git -C "$src" rev-parse HEAD)"
+            if [ "$got" != "50283ac0e2d0eb3ff3b7b12cbf24cb46ffad9abb" ]; then echo "::error::llama.cpp b13581 is not the expected commit ($got)"; exit 1; fi
+            cmake -S "$src" -B "$src/build" -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DLLAMA_OPENSSL=OFF \
+              -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF -DLLAMA_BUILD_UI=OFF -DLLAMA_USE_PREBUILT_UI=OFF \
+              -DGGML_METAL=OFF -DGGML_NATIVE=OFF -DCMAKE_OSX_DEPLOYMENT_TARGET=13.3 > "$RUNNER_TEMP/cmake-next.log" 2>&1 \
+              || { tail -n 30 "$RUNNER_TEMP/cmake-next.log"; exit 1; }
+            cmake --build "$src/build" --config Release --target llama-server -j "$(sysctl -n hw.logicalcpu)" > "$RUNNER_TEMP/build-next.log" 2>&1 \
+              || { tail -n 40 "$RUNNER_TEMP/build-next.log"; exit 1; }
+            mkdir -p stage/bin/darwin-next
+            cp "$src/build/bin/llama-server" stage/bin/darwin-next/llama-server
+            cp "$src/LICENSE" stage/bin/darwin-next/LICENSE
+            chmod +x stage/bin/darwin-next/llama-server
+          fi
+          kinds b12833 stage/bin/darwin
+          kinds b13581 stage/bin/darwin-next
+          ls -la stage/bin/darwin stage/bin/darwin-next | head -n 80
           stage/bin/darwin/llama-server --version 2>&1 | tail -n 3
+          stage/bin/darwin-next/llama-server --version 2>&1 | tail -n 3
 
       - name: Build Inkwell.app
         working-directory: stage
@@ -144,8 +182,13 @@ jobs:
           set -uo pipefail
           ./Inkwell --export-library "$RUNNER_TEMP/library.json"; echo "export exit code: $?"
           sp="$(find ../ -name server.py -print -quit)"; echo "server.py at $sp"
-          rt="$(find ../ -name llama-server -print -quit)"; echo "llama-server at $rt"
-          "$rt" --version 2>&1 | tail -n 2 || { echo "::error::the bundled llama-server does not run"; exit 1; }
+          # 7.54: both engines are in the app and run
+          for d in darwin darwin-next; do
+            rt="$(find ../ -path "*/bin/$d/llama-server" -print -quit)"; echo "llama-server ($d) at $rt"
+            if [ -z "$rt" ]; then echo "::error::the $d engine is not in the app"; exit 1; fi
+            "$rt" --version 2>&1 | tail -n 2 || { echo "::error::the bundled llama-server ($d) does not run"; exit 1; }
+            cat "$(dirname "$rt")/VERSION.txt" || true
+          done
           ./Inkwell --inkwell-engine "$sp" &
           ok=0
           for i in $(seq 1 40); do

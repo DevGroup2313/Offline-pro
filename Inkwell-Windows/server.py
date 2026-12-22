@@ -189,6 +189,122 @@ def conf_write(d):
 # Mac, CPU (AVX2) on Windows, CUDA where present. server.py spawns it for the
 # active GGUF and talks to it over localhost only.
 RUNTIME_BIN = None
+# 7.54 (22 December 2026): two engines, as Ingenium carries them. The writer's
+# words of 3 November 2026: "I don't want to lose my reliable llama cpp
+# engine, I want the option of a newer engine where it tested and proven to
+# work and work well but I still want the llama engine kept optional or in
+# some cases as a backup or default, depending on what works best." The
+# proven engine (bin/<system>/, llama.cpp b12833, the one Inkwell 7.53
+# carries) stays the default and runs every model it can read, the measured
+# writing model among them. The newer engine (bin/<system>-next/, llama.cpp
+# b13581) runs only a model the proven one cannot read: by its kind (each
+# engine's ARCHS.txt, written beside it by the build), or when the proven
+# engine refuses it for something newer than itself. Never for want of
+# memory or for a broken file, where the newer engine would fail the same way.
+# INKWELL_ENGINE=proven keeps every model on the proven engine.
+_NEWER_CAN = re.compile(r"unknown model architecture|unknown pre-tokenizer|error loading model vocabulary|wrong number of tensors"
+                        r"|missing tensor|tensor '[^']*' has wrong shape|key not found in model", re.I)
+_NOT_NEWER = re.compile(r"out of memory|failed to allocate|unable to allocate|cannot allocate|bad_alloc|ErrorOutOfDeviceMemory"
+                        r"|not within the file bounds|file is truncated|unexpectedly reached end of file|invalid magic|failed to read magic", re.I)
+
+
+def _find_runtime_next():
+    """The newer engine, beside the proven one (None when this package has none)."""
+    if os.environ.get("INKWELL_ENGINE", "").strip().lower() == "proven":
+        return None
+    here = os.path.dirname(os.path.abspath(__file__))
+    cands = []
+    if sys.platform == "darwin":
+        cands.append(os.path.join(here, "bin", "darwin-next", "llama-server"))
+    elif sys.platform.startswith("win"):
+        cands.append(os.path.join(here, "bin", "win-next", "llama-server.exe"))
+    else:
+        cands.append(os.path.join(here, "bin", "linux-next", "llama-server"))
+    for c in cands:
+        if os.path.isfile(c):
+            return c
+    return None
+
+
+def _engine_kinds(binp):
+    """The kinds of model an engine lists (ARCHS.txt beside it), or None when unknown."""
+    try:
+        with open(os.path.join(os.path.dirname(binp), "ARCHS.txt"), encoding="utf-8") as f:
+            names = set(x.strip() for x in f.read().split() if x.strip() and x.strip() != "(unknown)")
+        return names or None
+    except Exception:
+        return None
+
+
+def _engine_version(binp):
+    try:
+        with open(os.path.join(os.path.dirname(binp), "VERSION.txt"), encoding="utf-8") as f:
+            return f.read().strip() or None
+    except Exception:
+        return None
+
+
+def _gguf_arch(path):
+    """A model file's kind (general.architecture, read from its first bytes), or None."""
+    import struct
+    try:
+        with open(path, "rb") as fh:
+            buf = fh.read(1 << 20)
+        if buf[:4] != b"GGUF":
+            return None
+        ver = struct.unpack_from("<I", buf, 4)[0]
+        if ver < 2:
+            return None
+        n_kv = struct.unpack_from("<Q", buf, 16)[0]
+        o = 24
+        sizes = {0: 1, 1: 1, 2: 2, 3: 2, 4: 4, 5: 4, 6: 4, 7: 1, 10: 8, 11: 8, 12: 8}
+
+        def rd_str(o):
+            n = struct.unpack_from("<Q", buf, o)[0]
+            return buf[o + 8:o + 8 + n].decode("utf-8", "replace"), o + 8 + n
+
+        def skip(t, o):
+            if t in sizes:
+                return o + sizes[t]
+            if t == 8:
+                return rd_str(o)[1]
+            if t == 9:
+                et = struct.unpack_from("<I", buf, o)[0]
+                cnt = struct.unpack_from("<Q", buf, o + 4)[0]
+                o += 12
+                if et in sizes:
+                    return o + sizes[et] * cnt
+                for _ in range(cnt):
+                    o = skip(et, o)
+                return o
+            raise ValueError("unknown type")
+        for _ in range(min(n_kv, 4096)):
+            key, o = rd_str(o)
+            t = struct.unpack_from("<I", buf, o)[0]
+            o += 4
+            if key == "general.architecture" and t == 8:
+                return rd_str(o)[0]
+            o = skip(t, o)
+    except Exception:
+        return None
+    return None
+
+
+def _pick_runtime(model_path):
+    """(engine path, "proven" or "newer") for this model: the proven engine unless it cannot read the model's kind."""
+    proven, newer = _find_runtime(), _find_runtime_next()
+    if not newer:
+        return proven, "proven"
+    if not proven:
+        return newer, "newer"
+    kind = _gguf_arch(model_path)
+    pk, nk = _engine_kinds(proven), _engine_kinds(newer)
+    if kind and pk is not None and kind not in pk and (nk is None or kind in nk):
+        print(f"[inkwell] the proven engine does not list this model's kind ({kind}); the newer engine runs it")
+        return newer, "newer"
+    return proven, "proven"
+
+
 def _find_runtime():
     here = os.path.dirname(os.path.abspath(__file__))
     cands = []
@@ -206,13 +322,37 @@ def _find_runtime():
 
 
 def spawn_llama(model_path):
-    """Start the bundled runtime for this model. Waits for its health line.
+    """7.54: the proven engine for every model it can read; the newer engine
+    for one it cannot (by its kind, or when the proven one refuses it for
+    something newer than itself). AI["engine"] says which one runs."""
+    AI["engine"] = AI["engine_version"] = None
+    binp, which = _pick_runtime(model_path)
+    if not binp:
+        return None
+    got = _spawn_with(binp, model_path)
+    if got:
+        AI["engine"] = which
+        AI["engine_version"] = _engine_version(binp)
+        return got
+    newer = _find_runtime_next()
+    said = AI.get("load_log") or ""
+    if which == "proven" and newer and _NEWER_CAN.search(said) and not _NOT_NEWER.search(said):
+        print("[inkwell] the proven engine could not read this model; the newer engine tries it")
+        got = _spawn_with(newer, model_path)
+        if got:
+            AI["engine"] = "newer"
+            AI["engine_version"] = _engine_version(newer)
+            AI["load_error"] = None
+            return got
+    return None
+
+
+def _spawn_with(binp, model_path):
+    """Start this engine for this model. Waits for its health line.
     The runtime ships unsigned, so the Mac needs its download quarantine
     cleared once before it will run; that is what the xattr call does."""
     import subprocess, urllib.request, time
-    binp = _find_runtime()
-    if not binp:
-        return None
+    AI["load_log"] = None
     try:
         os.chmod(binp, 0o755)
     except Exception:
@@ -258,8 +398,21 @@ def spawn_llama(model_path):
             time.sleep(0.6)
     proc.kill()
     try:
-        with open(errlog) as f:
-            tail = f.read().strip().splitlines()[-2:]
+        proc.wait(timeout=10)
+    except Exception:
+        pass
+    try:
+        errfh.close()
+    except Exception:
+        pass
+    try:
+        with open(errlog, errors="replace") as f:
+            said = f.read()
+        AI["load_log"] = said[-16384:]
+        # the line that says why comes first (the last lines only say that it stopped)
+        lines = [x.strip() for x in said.strip().splitlines() if x.strip()]
+        why = [x for x in lines if _NEWER_CAN.search(x) or _NOT_NEWER.search(x)]
+        tail = (why[:1] + lines[-1:]) if why else lines[-2:]
         if tail:
             AI["load_error"] = "runtime said: " + " | ".join(x.strip() for x in tail)
             print("[inkwell]", AI["load_error"])
@@ -1526,6 +1679,8 @@ def ep_select_model(body):
         ok = load_local_path(cand)
     return {"ok": ok, "active": AI.get("local_name"),
             "kind": AI.get("local_kind") if ok else None,
+            "engine": AI.get("engine") if ok else None,
+            "engine_version": AI.get("engine_version") if ok else None,
             "error": None if ok else AI.get("load_error")}
 
 
