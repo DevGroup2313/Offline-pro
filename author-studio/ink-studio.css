@@ -1,0 +1,119 @@
+/* INKWELL | Copyright (c) 2026 Yannie D. Forest. All rights reserved. NO LICENCE IS GRANTED. See LICENCE.txt.
+   Inkwell's own Author Studio (Inkwell 7.56): its panel, the lift, the chosen ring, the bar and the look panel. Inkwell's own colours, each
+   look its own: by day cream paper, ink, gold and Inkwell's deep blue; by night the ink-black navy, light ink and the night's gold.
+   Flat at rest, raised under the pointer, sunk when pressed; no tint under the pointer; no flex gap (older browsers). */
+:root { --inkau-w: 320px; --inkau-ink: var(--ink, #231d15); --inkau-ink2: #4a4033; --inkau-ink3: #6b5f4e; --inkau-line: var(--line, #ddd2ba); --inkau-card: var(--card, #fffef8);
+  --inkau-gold: #8a6420; --inkau-wax: #9b2c24; --inkau-soft: #6b5f4e; --inkau-pri: #24506f; --inkau-ring: #a97e2c; --inkau-lift: rgba(36, 80, 111, .5); --inkau-blue: #24506f;
+  --inkau-hover: #ffffff; --inkau-pop: 0 1px 0 rgba(255, 255, 255, .7) inset, 0 2px 0 rgba(60, 45, 20, .12), 0 6px 14px rgba(60, 45, 20, .14); --inkau-bad: #b23b2e; }
+html[data-theme="dark"] { --inkau-ink2: #cfc6b2; --inkau-ink3: #a99f8c; --inkau-gold: #d9b46a; --inkau-wax: #e2958a; --inkau-soft: #a99f8c; --inkau-pri: #d9b46a;
+  --inkau-ring: #d9b46a; --inkau-lift: rgba(217, 180, 106, .55); --inkau-blue: #9cc0dd; --inkau-hover: #16212c; --inkau-pop: 0 1px 0 rgba(255, 255, 255, .06) inset, 0 2px 0 rgba(0, 0, 0, .5), 0 8px 16px rgba(0, 0, 0, .45); --inkau-bad: #e58b7f; }
+
+/* the desk makes way for the panel, which stands under the top bar */
+html.ink-au-on body > main { margin-right: calc(var(--inkau-w) + 24px); }
+
+/* a part under the pointer lifts; the part chosen wears the gold ring; a part deleted is gone */
+html.ink-au-on body > header .ink-au-up, html.ink-au-on body > main .ink-au-up { outline: 2px solid var(--inkau-lift); outline-offset: 3px; border-radius: 8px; cursor: pointer;
+  box-shadow: 0 10px 24px rgba(60, 50, 30, .16), 0 2px 6px rgba(60, 50, 30, .10); transform: translateY(-2px); transition: transform .12s ease, box-shadow .12s ease; }
+html.ink-au-on body > header .ink-au-up:active, html.ink-au-on body > main .ink-au-up:active { transform: translateY(1px); box-shadow: inset 0 2px 6px rgba(60, 50, 30, .2); transition-duration: .05s; }
+html[data-theme="dark"].ink-au-on body > main .ink-au-up, html[data-theme="dark"].ink-au-on body > header .ink-au-up { box-shadow: 0 12px 28px rgba(5, 14, 31, .6), 0 2px 6px rgba(5, 14, 31, .45); }
+html[data-theme="dark"].ink-au-on body > main .ink-au-up:active, html[data-theme="dark"].ink-au-on body > header .ink-au-up:active { box-shadow: inset 0 2px 7px rgba(5, 14, 31, .65); }
+html.ink-au-on body > header .ink-au-ch, html.ink-au-on body > main .ink-au-ch { outline: 2px solid var(--inkau-ring); outline-offset: 3px; border-radius: 8px; }
+@media (prefers-reduced-motion: reduce) { html.ink-au-on body > header .ink-au-up, html.ink-au-on body > main .ink-au-up, html.ink-au-on body > header .ink-au-up:active, html.ink-au-on body > main .ink-au-up:active { transform: none; transition: none; } }
+[data-ink-hidden] { display: none !important; }
+.ink-au-was { display: none !important; }
+
+/* the owner's own words, a copy, and words being written */
+.ink-au-add { margin: .5em 0; color: var(--inkau-ink2); line-height: 1.55; white-space: pre-wrap; }
+.ink-au-inert { display: inline-block; pointer-events: none; }
+.ink-au-new { min-height: 1.6em; outline: 2px dashed var(--inkau-ring); outline-offset: 3px; border-radius: 6px; padding: 2px 4px; }
+.ink-au-new:empty::before { content: attr(data-ph); color: var(--inkau-ink3); }
+.ink-au-editing { outline: 2px dashed var(--inkau-ring); outline-offset: 2px; border-radius: 4px; white-space: pre-wrap; cursor: text; }
+
+/* the top bar's key */
+
+/* the keys of the panel, the bar and the look: flat at rest, raised under the pointer, sunk when pressed */
+.ink-au-k { display: inline-flex; align-items: center; justify-content: center; height: 30px; margin: 2px 1px; padding: 0 9px; border-radius: 9px; border: 1px solid transparent;
+  background: transparent; color: var(--inkau-ink2); font: 600 12.5px/1 inherit; font-family: inherit; white-space: nowrap; cursor: pointer; transition: transform .1s ease, box-shadow .1s ease; }
+.ink-au-k:hover { background: var(--inkau-card); border-color: var(--inkau-line); color: var(--inkau-ink); box-shadow: var(--inkau-pop); transform: translateY(-1px); }
+.ink-au-k:active { box-shadow: inset 0 2px 5px rgba(60, 50, 30, .18); transform: translateY(1px); transition-duration: .05s; }
+.ink-au-k[disabled] { opacity: .45; cursor: default; box-shadow: none; transform: none; background: transparent; border-color: transparent; }
+.ink-au-k.sm { height: 26px; padding: 0 7px; font-size: 11.5px; }
+.ink-au-k.primary { background: var(--inkau-pri); color: #fff; }
+.ink-au-k.primary:hover { background: var(--inkau-pri); color: #fff; }
+html[data-theme="dark"] .ink-au-k.primary, html[data-theme="dark"] .ink-au-k.primary:hover { background: var(--inkau-pri); color: #10161d; }
+.ink-au-k.danger { color: var(--inkau-bad); }
+.ink-au-k.on { color: var(--inkau-ink); font-weight: 700; box-shadow: inset 0 0 0 1.5px var(--inkau-ring); }
+html[data-theme="dark"] .ink-au-k:hover { background: var(--inkau-hover); }
+
+/* the bar beside the part chosen */
+.ink-au-bar { position: fixed; z-index: 2600; display: flex; flex-wrap: wrap; align-items: center; padding: 5px 6px; border-radius: 14px; background: var(--inkau-card);
+  border: 1px solid var(--inkau-line); box-shadow: 0 1px 0 rgba(60, 50, 30, .06), 0 10px 28px rgba(60, 50, 30, .14); }
+html[data-theme="dark"] .ink-au-bar, html[data-theme="dark"] .ink-au-look, html[data-theme="dark"] .ink-au { box-shadow: 0 1px 0 rgba(5, 14, 31, .5), 0 14px 34px rgba(5, 14, 31, .55); }
+.ink-au-bar[hidden] { display: none; }
+.ink-au-what { max-width: 160px; margin: 0 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--inkau-ink3); font-size: 12px; font-weight: 600; }
+
+/* the look panel */
+.ink-au-look { position: fixed; z-index: 2601; max-width: 580px; padding: 8px 10px; border-radius: 14px; background: var(--inkau-card); border: 1px solid var(--inkau-line); box-shadow: 0 10px 28px rgba(60, 50, 30, .14); }
+.ink-au-row { display: flex; flex-wrap: wrap; align-items: center; padding: 3px 0; border-top: 1px solid var(--inkau-line); }
+.ink-au-row:first-child { border-top: 0; }
+.ink-au-lab { width: 92px; margin-right: 6px; color: var(--inkau-ink3); font-size: 10.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.ink-au-sw { display: inline-block; width: 12px; height: 12px; margin-right: 6px; border-radius: 50%; border: 1px solid var(--inkau-line); }
+.ink-au-sw-gold { background: var(--inkau-gold); } .ink-au-sw-wax { background: var(--inkau-wax); } .ink-au-sw-ink { background: var(--inkau-ink); } .ink-au-sw-soft { background: var(--inkau-soft); }
+
+/* the panel */
+.ink-au { position: fixed; z-index: 120; top: 116px; right: 12px; bottom: 16px; width: var(--inkau-w); overflow-y: auto; scrollbar-width: none;
+  padding: 14px 14px 18px; border-radius: 18px; background: var(--inkau-card); border: 1px solid var(--inkau-line); color: var(--inkau-ink); box-shadow: 0 1px 0 rgba(60, 50, 30, .06), 0 12px 30px rgba(60, 50, 30, .14); }
+.ink-au::-webkit-scrollbar { display: none; }
+.ink-au-dh { display: flex; align-items: center; }
+.ink-au-seal { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; margin-right: 10px; flex: none; border-radius: 50%;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .6) inset, 0 2px 6px rgba(60, 50, 30, .25); }
+/* the seal: gold by day, the night's gold on ink by night */
+aside.ink-au .ink-au-dh .ink-au-seal { background: radial-gradient(circle at 35% 30%, #f3e2b3, #caa24a 58%, #8a6a2c) !important; }
+html[data-theme="dark"] aside.ink-au .ink-au-dh .ink-au-seal { background: radial-gradient(circle at 35% 30%, #f3e2b3, #d9b46a 58%, #8a6420) !important; }
+.ink-au-seal .ink-au-ico { width: 16px; height: 16px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ink-au-dt { flex: 1 1 auto; min-width: 0; }
+.ink-au-dt h2 { margin: 0; font-family: "Cormorant Garamond", Cormorant, "EB Garamond", Georgia, serif; font-size: 20px; font-weight: 600; color: var(--inkau-ink); }
+.ink-au-pg { margin: 1px 0 0; color: var(--inkau-gold); font-size: 12.5px; font-weight: 600; }
+.ink-au-tabs { display: flex; margin: 10px 0 4px; border-bottom: 1px solid var(--inkau-line); }
+.ink-au-tab { margin-right: 14px; padding: 6px 0; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--inkau-ink3); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.ink-au-tab:hover { color: var(--inkau-ink); }
+.ink-au-tab[aria-selected="true"] { color: var(--inkau-ink); border-bottom-color: var(--inkau-ring); }
+.ink-au-hint { margin: 10px 0 6px; color: var(--inkau-ink2); font-size: 12.5px; line-height: 1.45; }
+.ink-au-dk { display: flex; flex-wrap: wrap; margin: 0 -2px 6px; }
+.ink-au-blk { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--inkau-line); }
+.ink-au-blk h3 { margin: 0 0 6px; color: var(--inkau-ink3); font-size: 10.5px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; }
+.ink-au-parts, .ink-au-log { list-style: none; margin: 0; padding: 0; }
+.ink-au-parts li, .ink-au-log li { display: flex; align-items: center; justify-content: space-between; padding: 3px 0; font-size: 12.5px; line-height: 1.35; }
+.ink-au-parts li + li, .ink-au-log li + li { border-top: 1px solid var(--inkau-line); }
+.ink-au-pk { display: inline-flex; flex: none; margin-left: 6px; }
+.ink-au-name { min-width: 0; padding: 2px 0; border: 0; background: none; color: var(--inkau-blue); font: inherit; font-size: 12.5px; font-weight: 600; text-align: left; text-decoration: underline;
+  text-underline-offset: 2px; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ink-au-name:hover { color: var(--inkau-ink); }
+.ink-au-parts li.off .ink-au-name { color: var(--inkau-ink3); text-decoration: line-through; cursor: default; }
+.ink-au-lw { flex: 1 1 auto; min-width: 0; margin-right: 6px; color: var(--inkau-ink2); }
+.ink-au-lt { flex: none; margin-right: 6px; color: var(--inkau-ink3); font-size: 11px; }
+.ink-au-none { color: var(--inkau-ink3); font-size: 12.5px; }
+
+/* one message at a time, beside the panel */
+.ink-au-toast { position: fixed; z-index: 2700; bottom: 22px; right: calc(var(--inkau-w) + 36px); max-width: 380px; padding: 10px 14px; border-radius: 12px; background: var(--inkau-card);
+  color: var(--inkau-ink); border: 1px solid var(--inkau-line); border-left: 3px solid var(--inkau-ring); box-shadow: 0 10px 28px rgba(60, 50, 30, .16); font-size: 13px; }
+.ink-au-toast.bad { border-left-color: var(--inkau-bad); }
+html[data-theme="dark"] .ink-au-toast { box-shadow: 0 12px 30px rgba(5, 14, 31, .6); }
+
+/* a phone: the panel becomes a sheet at the foot of the window */
+@media (max-width: 900px) {
+  .ink-au { top: auto; left: 8px; right: 8px; bottom: 8px; width: auto; max-height: 42vh; }
+  html.ink-au-on body > main { margin-right: 0; padding-bottom: 44vh; }
+  .ink-au-toast { right: 16px; bottom: calc(42vh + 16px); }
+}
+
+/* flat at rest, firmly: Inkwell's own keys are raised pills, and its rules would otherwise raise the studio's keys at rest */
+aside.ink-au button.ink-au-k, #inkAuBar button.ink-au-k, #inkAuLook button.ink-au-k { background: transparent !important; box-shadow: none !important; border: 1px solid transparent !important; transform: none; }
+aside.ink-au button.ink-au-k:hover, #inkAuBar button.ink-au-k:hover, #inkAuLook button.ink-au-k:hover { background: var(--inkau-hover) !important; border-color: var(--inkau-line) !important; box-shadow: var(--inkau-pop) !important; transform: translateY(-1px); }
+aside.ink-au button.ink-au-k:active, #inkAuBar button.ink-au-k:active, #inkAuLook button.ink-au-k:active { box-shadow: inset 0 2px 5px rgba(60, 45, 20, .2) !important; transform: translateY(1px); }
+aside.ink-au button.ink-au-k.primary, aside.ink-au button.ink-au-k.primary:hover { background: var(--inkau-pri) !important; color: #fff; }
+html[data-theme="dark"] aside.ink-au button.ink-au-k.primary, html[data-theme="dark"] aside.ink-au button.ink-au-k.primary:hover { background: var(--inkau-pri) !important; color: #10161d; }
+#inkAuLook button.ink-au-k.on, aside.ink-au button.ink-au-k.on { box-shadow: inset 0 0 0 1.5px var(--inkau-ring) !important; }
+aside.ink-au button.ink-au-tab { background: none; box-shadow: none; border: 0; border-bottom: 2px solid transparent; border-radius: 0; padding: 6px 0; transform: none; }
+aside.ink-au button.ink-au-tab[aria-selected="true"] { border-bottom-color: var(--inkau-ring); }
+aside.ink-au button.ink-au-name { background: none; box-shadow: none; border: 0; border-radius: 0; padding: 2px 0; transform: none; }

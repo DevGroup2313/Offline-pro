@@ -1,0 +1,77 @@
+INKWELL v7.56: HANDOFF NOTES
+============================
+Date: 27 December 2026. Read INKWELL_HANDOFF_v7p55.txt and the earlier
+notes for everything before, and for the standing notes (the keys, the
+private source, the measurement data, yabban-maker/inkwell-fire).
+
+7.56 was committed on the branch claude/tender-fermat-3f415n of
+Inkwell-Mac-Mini, Inwell-Mac-Intel and Inkwell-Windows, made from the page
+7.55 released. Only the computer apps change: the Fire, iPhone, iPad and
+web packages stay 7.53.
+
+WHY 7.56
+--------
+The owner's words of 27 December 2026: "I want each app to have their own
+independant Author Studio that just works and behaves in the same manner
+as the one from the Author Studio", and "I want my apps to not have any
+dependencies on any other apps, not even the ones that I make." Inkwell had
+no Author Studio. Of the preview (nine pictures, by Day and by Night):
+"Build Inkwell studio".
+
+WHAT CHANGED
+------------
+1. The page (web/Inkwell.html, and its copy in "Build on this Mac (Python)"):
+   Inkwell's own Author Studio, written before the page's last </body>
+   (style ink-au-css, script ink-au-js), and BUILD 7.56.
+   - Opened from Inkwell's own Studio menu, at its head ("Author Studio:
+     change Inkwell's own words and look"). A panel stands under the top bar
+     and the desk makes way for it.
+   - The page: point at a part of the top bar or of the desk and it lifts;
+     press it, and a bar beside it rewrites it, copies, cuts or pastes it,
+     deletes it, moves it, adds the owner's own words after it, or changes
+     its look (size, weight, alignment, and colour in ink, gold, wax red or
+     soft ink). A key pressed is chosen, and does not do its own work.
+   - Changes: every change with its time and Take back; Undo the last;
+     take back every change. Versions: keep the studio as it stands and
+     come back to it (the last twelve).
+   - The writer's own work is never changed: the editor, the documents,
+     their outline, the corrector's suggestions, every field, and counts
+     of words. The studio says so when asked to rewrite them.
+   - Data, never code: a short list kept on this device (localStorage
+     inkwell_author_v1), checked field by field, laid on the top bar and
+     the desk as Inkwell draws them.
+   - Day: cream paper, ink and gold, Inkwell's deep blue on Done. Night
+     (html[data-theme="dark"]): Inkwell's ink-black and the night's gold.
+     Keys flat at rest, raised under the pointer, sunk when pressed (set
+     firmly, as Inkwell's own keys are raised pills). No sound.
+2. inkwell_app.py (Mac: Inkwell-Mac and "Build on this Mac (Python)";
+   Windows: Inkwell-Windows): LAUNCHER_BUILD 7.56.
+3. README.md, READ ME FIRST - MAC MINI.txt and the Windows README: 7.56.
+
+WHERE ITS PARTS LIVE
+--------------------
+The studio's two files (ink-studio.js, ink-studio.css), the step that wrote
+them into the page (make756.py) and the test (t_studio756.js) are kept in
+the private source, DevGroup2313/Offline-pro, on its branch
+claude/tender-fermat-3f415n, in author-studio/ (pushed with [skip ci]).
+They read nothing of any other app.
+
+CHECKED HERE
+------------
+- t_studio756.js on the 7.56 page in Chromium at 1440x900: 22 of 22 (the
+  entry in the Studio menu, the three rooms, the desk making way, Coach
+  chosen with its menu shut, Rewrite, a word count refused, Add after, the
+  look in gold by day with its panel clear of the bar and the part, Rewrite
+  moved before Coach, Around it, Delete, Copy and Paste, Undo, the changes
+  as data, Changes, Versions, every change taken back, kept over a reload,
+  by Night, 7.56 shown, no page error).
+- Not checked here: the Mac and Windows builds themselves (they run on this
+  push), the apps on a real Mac or PC.
+
+NOT DONE YET
+------------
+- The source's own page is behind the released one: 7.55's door and the
+  7.56 studio live in the released page. A page made again from the source
+  must carry both first (door_v3 as 7.55 wrote it; author-studio/make756.py).
+- The Fire, iPhone, iPad and web packages stay 7.53.
+- The source's "inkwell" branch moves to 7.56 at the writer's word.
