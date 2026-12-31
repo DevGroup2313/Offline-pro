@@ -1,0 +1,93 @@
+INKWELL v7.57: HANDOFF NOTES
+============================
+Date: 31 December 2026. Read INKWELL_HANDOFF_v7p56.txt and the earlier
+notes for everything before.
+
+7.57 was committed on the branch claude/tender-fermat-3f415n of
+Inkwell-Mac-Mini, Inwell-Mac-Intel, Inkwell-Windows and Inkwell-Android-fire,
+made from the page 7.56 released (the same file in all four). The Macs,
+Windows and the Fire tablet carry the same page again.
+
+WHY 7.57
+--------
+The owner's words of 30 December 2026: "There is white chunk or light grey
+almost white section area that flashes at the bottom of Tabula's page when
+I am typing on the paper inside of the page", to be fixed in every app that
+carries Tabula. Of this release (31 December 2026): "Release 7.53 with
+both", that is the corrector's Stage G8 and this fix. Stage G8 has been in
+every Inkwell since 7.53 (28 November 2026), so 7.57 brings the fix.
+
+WHAT CHANGED
+------------
+1. Tabula (the room the page carries in window.__TABULA_B64), by
+   tools/tabula_std_757.py, applied by tools/make757.py:
+   - The pale band. Tabula's layout wrote the paper's minimum height on
+     every key, and the real-pages script set it back 50 ms later, so the
+     paper shrank for a frame (683 px, measured) and a pale band flashed
+     at its foot. A stylesheet rule marked important now holds the
+     real-pages height.
+   - The sheets follow a change of theme at once.
+   - By Night the status bar is dark with light words. The line above the
+     page is readable by Day (#4d5560 on the desk's grey, 5.0 to 1) and by
+     Night.
+2. The version: const BUILD 7.57 (XXXI DECEMBRIS MMXXVI), and the mark at
+   the top of the head that the Windows launcher reads to choose the
+   newest page. From 7.54 to 7.56 that mark still said 7.53, because those
+   pages changed only const BUILD, so the Windows launcher took each of
+   them for 7.53.
+3. The page's own fingerprint (PAGE_SHA), written again over the finished
+   page. From 7.54 to 7.56 the pages were changed after their fingerprint
+   was written, so the Guide's "This copy" said in red that the text had
+   been changed. It now says the text is the author's.
+4. LAUNCHER_BUILD 7.57 (Mac and Windows); versionName 7.57 and versionCode
+   75700 + the run (Fire tablet).
+5. The download rule of 29 December 2026, in each workflow:
+   - Artifacts: inkwell-mac-apple-silicon, inkwell-mac-intel,
+     inkwell-windows, inkwell-fire-tablet.
+   - The newest build of each device is the release marked the latest,
+     named "Inkwell <version> for <device> (<date>)", under a tag that
+     never changes, with the install steps in its notes: inkwell-mac
+     (Inkwell-Mac-AppleSilicon.zip, Inkwell-Mac-Intel.zip), inkwell-windows
+     (Inkwell-Windows-Setup.exe), inkwell-fire-tablet
+     (Inkwell-Fire-Tablet.apk). Each build keeps its own release too
+     ("Inkwell <version> for <device>, build N (<date>)").
+   - Each build's summary gives the direct link, its own release and the
+     Releases page.
+   - Each front page (README.md) opens with DOWNLOAD INKWELL: a link for
+     each device, and the iPhone and iPad named with the reason they are
+     not on GitHub yet.
+
+WHERE ITS PARTS LIVE
+--------------------
+tools/tabula_std_757.py and tools/make757.py, with their checks, are kept
+in the private source, DevGroup2313/Offline-pro, branch
+claude/tender-fermat-3f415n; the source's own Tabula (src/rooms/tabula.html)
+has the same fix. They read nothing of any other app.
+
+CHECKED HERE
+------------
+On the 7.57 page in Chromium at 1440x900:
+- Tabula, a page filled past the window's foot and then typed at a
+  person's pace: 7.56 shrank once by 683 px by Day and once by Night;
+  7.57 not at all, by Day or by Night.
+- The Guide's "This copy", the page served over http: 7.56 "the text has
+  been changed since the author built it"; 7.57 "the text is the
+  author's"; build 7.57 and v7.57 in the header; no page error.
+- Tabula's status bar and page prompt: by Day 10.6 and 5.0 to 1; by
+  Night 11.4 and 11.6 to 1.
+- The Author Studio's test (7.56's, with 7.57 for the version): 22 of 22.
+- The corrector is unchanged from 7.56 (Stage G8 from 7.53).
+- Not checked here: the builds themselves (they run on this push), and
+  the apps on a real Mac, PC or tablet.
+
+NOT DONE YET
+------------
+- iPhone and iPad, and the web app: their packages stay 7.53. The iPhone
+  and iPad app is made from its kit on a Mac with Xcode; the web app is
+  for the owner's own site.
+- The copies of Inkwell that Ingenium's app library and The Offline
+  Project carry are refreshed as their own step.
+- The source's own page is still behind the released one (7.55's door
+  and the 7.56 studio live in the released page; see the 7.56 notes).
+- GitHub signs the Fire tablet's APK with Android's test key while the
+  repository has no key secrets (THE SIGNING KEY, in README.md).
